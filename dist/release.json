@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "a1c783d9ed280196",
+  "release": "b1c59045b7f4ae46",
   "algorithm": "sha256-normalized-code-v1",
   "entry": "index.html",
   "files": [
@@ -82,7 +82,7 @@
     },
     {
       "path": "readability.css",
-      "sha256": "ca0239ba6abc12b5cc53fd56ab93104923e48dac62d9812c5137c1bc482b4c14"
+      "sha256": "05fb394f4f6a434186ac45dd62a92efa16a52bffe8cb865e4fe7f105db1bb5f2"
     },
     {
       "path": "scene.js",

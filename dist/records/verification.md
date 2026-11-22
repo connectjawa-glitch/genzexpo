@@ -117,3 +117,10 @@
 - Header, footer and admin brand use that original image with its native aspect ratio; no image editing or conversion was performed.
 - The Worker reuses original image byte ranges from the source ZIP to fit the deployment size limit. PNG and JPEG response contents, HEAD length and ETag handling pass verification.
 - The complete project check suite passes, including booking, WhatsApp, hall geometry, coherent release assets and component ZIP integrity.
+
+## Larger primary typography — 22 November 2026
+- Body copy increased from 16px to 18px; regular navigation, buttons, labels and stall facts from 14px to 16px; secondary text from 12px to 14px.
+- Main page headings increased by roughly 10–15%, with larger programme, price and selected-stall text.
+- Mobile headings and control wrapping retain responsive sizes; additional map-toolbar spacing keeps the larger hint text clear.
+- Original logo files, map-unit labels, hall geometry and booking behavior are unchanged.
+- Coherent release, Worker asset contents and component-download integrity checks pass.

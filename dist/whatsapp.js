@@ -1,4 +1,4 @@
-import{validStallStatus}from'./status-policy.js?v=a1c783d9ed280196';
+import{validStallStatus}from'./status-policy.js?v=b1c59045b7f4ae46';
 export const WHATSAPP_NUMBER='917305749636';
 export const WHATSAPP_ACTION=`https://wa.me/${WHATSAPP_NUMBER}`;
 

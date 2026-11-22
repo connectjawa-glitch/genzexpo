@@ -1,6 +1,6 @@
-import {stalls,halls,colors} from './data.js?v=a1c783d9ed280196';
-import {circulation,accessPoint} from './circulation.js?v=a1c783d9ed280196';
-import {planFocus} from './selection-view.js?v=a1c783d9ed280196';
+import {stalls,halls,colors} from './data.js?v=b1c59045b7f4ae46';
+import {circulation,accessPoint} from './circulation.js?v=b1c59045b7f4ae46';
+import {planFocus} from './selection-view.js?v=b1c59045b7f4ae46';
 const NS='http://www.w3.org/2000/svg';
 const STATUS_COLORS={available:'#23805b',reserved:'#bd8422',sold_out:'#a83c58'};
 export class PlanView{
