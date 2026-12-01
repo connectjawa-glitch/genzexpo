@@ -1,4 +1,4 @@
-import{validStallStatus,stallEnquiryDecision}from'./status-policy.js?v=91b55d5297593f31';
+import{validStallStatus,stallEnquiryDecision}from'./status-policy.js?v=da94c41ebb4790d8';
 const STALL_COUNT=193;
 export const BOOKING_POLL_MS=20000;
 
@@ -10,7 +10,7 @@ export function validateBookingPayload(payload){
   if(!row||!Number.isInteger(row.stall)||row.stall<1||row.stall>STALL_COUNT||typeof row.booked!=='boolean'||!Number.isInteger(row.revision)||row.revision<1||typeof row.updatedAt!=='string'||!Number.isFinite(Date.parse(row.updatedAt))||records.has(row.stall))throw new Error('Invalid booking record');
   const explicit=Object.prototype.hasOwnProperty.call(row,'status'),status=explicit?row.status:row.booked?'sold_out':'available';
   if(!validStallStatus(status)||row.booked!==(status!=='available'))throw new Error('Invalid stall status');
-  records.set(row.stall,{stall:row.stall,status,booked:status!=='available',updatedAt:row.updatedAt,revision:row.revision});
+  records.set(row.stall,{stall:row.stall,...(row.company?{company:row.company}:{}),...(row.exhibit?{exhibit:row.exhibit}:{}),status,booked:status!=='available',updatedAt:row.updatedAt,revision:row.revision});
  }
  return{records,updatedAt:payload.updatedAt};
 }

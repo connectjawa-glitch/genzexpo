@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "91b55d5297593f31",
+  "release": "da94c41ebb4790d8",
   "algorithm": "sha256-normalized-code-v1",
   "entry": "index.html",
   "files": [
@@ -10,15 +10,15 @@
     },
     {
       "path": "admin.css",
-      "sha256": "e2e38bbc324b757ebaff07884237d674a5d65315f64e9450e58ace263100995c"
+      "sha256": "c0d05fa7f533b6b8ad6477a0ee3db2521dddd32cc89e46bd91e8026926dea05d"
     },
     {
       "path": "admin.js",
-      "sha256": "6c3f43853527e5421b0e19b6d5a283a8986d3edab9bd1ba4eed026195579c3f0"
+      "sha256": "cd497054a5157db7d7ffd6456393c0027f797383f9187bbccdd1299d928c2e50"
     },
     {
       "path": "app.js",
-      "sha256": "fa293fe99db5d0fd2b276cb7a460bbe42af4dc4833fd7e210b2144a1688a9aa4"
+      "sha256": "747ded1a863e2a322f0a512259fd5f993d3d38ee13c11ce24ae72cfde81c0f3c"
     },
     {
       "path": "assets/vendor/OrbitControls.js",
@@ -30,11 +30,11 @@
     },
     {
       "path": "booking-status.css",
-      "sha256": "a7ed0ac8f70d36e32d8991e3ffc4a29db3d09c4d0591a8a8fb8aa60a912ba527"
+      "sha256": "2c794f3355cbed39f69b739d65d368dcd0162af6a175e18f93e5a3f2693ecd64"
     },
     {
       "path": "booking-status.js",
-      "sha256": "f3d81cfbebbe604ef85d38963b253f709d6bb5e924a39f5293cd8be938f25efb"
+      "sha256": "ddebf1438afe8c0ea04a3cd49ada6d50579eca1353cdcfa065b87e0eedeed796"
     },
     {
       "path": "branding.css",
@@ -42,7 +42,7 @@
     },
     {
       "path": "canvas-scene.js",
-      "sha256": "ed57b6536f27c82e465467fb24664e737e4f900ed8626a0eaf21c8269e0a8141"
+      "sha256": "4e82fc687b3a34c8fe31043346bd6a233930ff427d3702cb7c7de7c2f9301ca9"
     },
     {
       "path": "circulation.js",
@@ -78,7 +78,7 @@
     },
     {
       "path": "plan-view.js",
-      "sha256": "19b40424fe8f23654f885ec806ceaf431f38e2fe4507d8b8f7881f305411f9e6"
+      "sha256": "28f8d24a3f03cae6a492a77ffe45f0fcda008d6439062e5f921a94a343180092"
     },
     {
       "path": "readability.css",
@@ -86,7 +86,7 @@
     },
     {
       "path": "scene.js",
-      "sha256": "ed4a7e5d90ee4fa2750ea68764386326c24659dbc80b253ccdd41c3bf07b60d8"
+      "sha256": "0240b4d9d8e7a27a3cd6fb1c1a6d015ef9e8c0f668a42ce46239286eb0a0dc62"
     },
     {
       "path": "selection-view.js",
@@ -94,7 +94,7 @@
     },
     {
       "path": "status-notice.js",
-      "sha256": "76eb7e1b84b3d9ec45e16b83b11f0583234b70f02d64f5322610d079701744ca"
+      "sha256": "ade29435d50f7766ee605c24162e6b355d25b8dde7a1848f0c7f04cba43204b9"
     },
     {
       "path": "status-policy.js",

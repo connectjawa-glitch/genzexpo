@@ -1,9 +1,9 @@
 import*as THREE from'three';
-import{OrbitControls}from'./assets/vendor/OrbitControls.js?v=91b55d5297593f31';
-import{stalls,halls,colors}from'./data.js?v=91b55d5297593f31';
-import{circulation,lengthOf,sampleLane}from'./circulation.js?v=91b55d5297593f31';
-import{selectionZoom}from'./selection-view.js?v=91b55d5297593f31';
-import{walkerState,arrowState}from'./hall-motion.js?v=91b55d5297593f31';
+import{OrbitControls}from'./assets/vendor/OrbitControls.js?v=da94c41ebb4790d8';
+import{stalls,halls,colors}from'./data.js?v=da94c41ebb4790d8';
+import{circulation,lengthOf,sampleLane}from'./circulation.js?v=da94c41ebb4790d8';
+import{selectionZoom}from'./selection-view.js?v=da94c41ebb4790d8';
+import{walkerState,arrowState}from'./hall-motion.js?v=da94c41ebb4790d8';
 const V=THREE.Vector3;
 export class HallExplorer{
  constructor(container,onSelect,locale,callbacks={}){this.callbacks=callbacks;this.directions=true;this.el=container;this.onSelect=onSelect;this.locale=locale;this.hall=1;this.visible=true;this.inView=true;this.animTime=0;this.touring=false;this.autoOrbit=false;this.selected=null;this.bookings=new Set();this.statuses=new Map();this.booths=[];this.zoneLabels=[];this.unitBox=new THREE.BoxGeometry(1,1,1);}
@@ -50,7 +50,7 @@ export class HallExplorer{
  addArrow(route,offset=0){const shape=new THREE.Shape();shape.moveTo(-.4,.4);shape.lineTo(-.4,-.3);shape.lineTo(-.9,-.3);shape.lineTo(0,-1.3);shape.lineTo(.9,-.3);shape.lineTo(.4,-.3);shape.lineTo(.4,.4);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:'#6d9c43',transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide}));mesh.rotation.x=-Math.PI/2;mesh.position.y=.05;this.world.add(mesh);this.arrows.push({mesh,route,offset});}
  select(n,focus=false){this.touring=false;this.autoOrbit=false;this.controls.autoRotate=false;this.focusTarget=null;this.selected=n;const booth=this.booths.find(b=>b.s.n===n);if(!booth)return;if(this.selectionRig){this.world.remove(this.selectionRig);this.selectionRig.geometry.dispose();this.selectionRig.material.dispose();}const s=booth.s;const geo=new THREE.EdgesGeometry(new THREE.BoxGeometry(s.w+.5,2.3,s.d+.5));const rig=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:'#ddbb62',linewidth:2,transparent:true,depthTest:false,depthWrite:false}));rig.position.copy(booth.floor.position);rig.position.y=1.3;rig.renderOrder=6;this.world.add(rig);rig.material.transparent=true;this.selectionRig=rig;this.filter(this.filterValue||'all');if(focus){this.touring=false;this.autoOrbit=false;this.controls.autoRotate=false;const target=booth.floor.position.clone(),aspect=this.el.clientWidth/Math.max(1,this.el.clientHeight),factor=Math.max(1,1.12/aspect)/selectionZoom(s,halls[this.hall]),overview=new V(...(this.hall===1?[94,137,150]:[88,113,126])),direction=this.camera.position.clone().sub(this.controls.target);if(direction.lengthSq()<.001)direction.copy(overview);const offset=direction.normalize().multiplyScalar(overview.length()*factor);this.focusTarget={target,camera:target.clone().add(offset)};}}
  bookingStatus(n){const status=this.statuses?.get(n);return ['available','reserved','sold_out'].includes(status)?status:this.bookings?.has(n)?'sold_out':null;}
- setBookings(values,statuses=new Map()){
+ setBookings(values,statuses=new Map(),records=this.records){this.records=records;
   this.bookings=new Set(values); this.statuses=new Map(statuses);
   for(const b of this.booths){
    const status=this.bookingStatus(b.s.n), marked=status==='reserved'||status==='sold_out';
@@ -62,16 +62,20 @@ export class HallExplorer{
     flag.center.set(.5,0);flag.position.copy(this.point(b.s.x+b.s.w/2,b.s.z+.35,.9));
     flag.renderOrder=7;this.world.add(flag);b.bookingMarker=flag;
    }
-   const flag=b.bookingMarker;flag.visible=true;
-   if(flag.userData.label===label&&flag.userData.status===status)continue;
+   const flag=b.bookingMarker,company=this.records?.get(b.s.n)?.company||'';flag.visible=true;
+   flag.scale.y=flag.scale.x*(company?.length ? .49 : .33);
+   if(flag.userData.label===label&&flag.userData.status===status&&flag.userData.company===company)continue;
    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=170;
    const ctx=canvas.getContext('2d');ctx.fillStyle=status==='reserved'?'#875009':'#992544';
    ctx.beginPath();ctx.roundRect(4,4,504,135,28);ctx.fill();
    ctx.beginPath();ctx.moveTo(224,134);ctx.lineTo(256,169);ctx.lineTo(288,134);ctx.fill();
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 85px sans-serif';
-   ctx.fillText(label,256,75,462);flag.material.map?.dispose();
+   if(company){
+    ctx.font='bold 54px sans-serif';ctx.fillText(label,256,38,462);
+    ctx.font='600 58px sans-serif';ctx.fillText(company.length>20?company.slice(0,19)+'…':company,256,99,470);
+   }else ctx.fillText(label,256,75,462);flag.material.map?.dispose();
    flag.material.map=new THREE.CanvasTexture(canvas);flag.material.map.colorSpace=THREE.SRGBColorSpace;
-   flag.material.needsUpdate=true;flag.userData={label,status};
+   flag.material.needsUpdate=true;flag.userData={label,status,company};
   }
   this.filter(this.filterValue||'all');
  }

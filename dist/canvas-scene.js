@@ -1,7 +1,7 @@
-import {stalls,halls,colors} from './data.js?v=91b55d5297593f31';
-import {circulation,lengthOf,sampleLane,accessPoint} from './circulation.js?v=91b55d5297593f31';
-import {selectionZoom} from './selection-view.js?v=91b55d5297593f31';
-import {walkerState,arrowState} from './hall-motion.js?v=91b55d5297593f31';
+import {stalls,halls,colors} from './data.js?v=da94c41ebb4790d8';
+import {circulation,lengthOf,sampleLane,accessPoint} from './circulation.js?v=da94c41ebb4790d8';
+import {selectionZoom} from './selection-view.js?v=da94c41ebb4790d8';
+import {walkerState,arrowState} from './hall-motion.js?v=da94c41ebb4790d8';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 function shade(hex,factor){const n=parseInt(hex.slice(1),16);return`rgb(${clamp((n>>16)*factor,0,255)},${clamp((n>>8&255)*factor,0,255)},${clamp((n&255)*factor,0,255)})`;}
@@ -57,13 +57,15 @@ export class HallExplorer{
  bookingStatus(n){const status=this.statuses?.get(n);return ['available','reserved','sold_out'].includes(status)?status:this.bookings?.has(n)?'sold_out':null;}
  drawBookingMarker(s){
   const status=this.bookingStatus(s.n);if(status!=='reserved'&&status!=='sold_out')return;
-  const ctx=this.ctx,p=this.project(s.x+s.w/2,.9,s.z+.35),width=clamp(s.w*this.scale*.9,18,76),height=width*.31;
+  const ctx=this.ctx,p=this.project(s.x+s.w/2,.9,s.z+.35),width=clamp(s.w*this.scale*.9,18,88),company=this.records?.get(s.n)?.company,height=width*(company?.length ? .49 : .31);
   ctx.save();ctx.globalAlpha=this.category==='all'||s.tier===this.category||s.n===this.selected?1:.45;
   ctx.fillStyle=status==='reserved'?'#875009':'#992544';ctx.beginPath();ctx.roundRect(p.x-width/2,p.y-height,width,height,height*.18);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='bold '+height*.77+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(this.locale().t(status==='reserved'?'bookingReserved':'bookingSoldOut'),p.x,p.y-height/2,width*.92);ctx.restore();
+  if(company)ctx.font='bold '+height*.39+'px sans-serif';
+  ctx.fillText(this.locale().t(status==='reserved'?'bookingReserved':'bookingSoldOut'),p.x,p.y-height*(company?.length ? .72 : .5),width*.92);
+  if(company)ctx.fillText(company.length>20?company.slice(0,19)+'…':company,p.x,p.y-height*.27,width*.93);ctx.restore();
  }
- setBookings(values,statuses=new Map()){this.bookings=new Set(values);this.statuses=new Map(statuses);this.dirty=true;}
+ setBookings(values,statuses=new Map(),records=this.records){this.records=records;this.bookings=new Set(values);this.statuses=new Map(statuses);this.dirty=true;}
 
  drawStallLabel(s){const selected=s.n===this.selected,hover=s.n===this.hovered,dim=this.category!=='all'&&s.tier!==this.category&&!selected,ctx=this.ctx,p=this.project(s.x+s.w/2,selected?2.4:.6,s.z+s.d/2),label=String(s.n)+(s.n===149?'*':''),font=Math.max(5,Math.min(Math.min(s.w,s.d)*this.scale*.55,(s.w*this.scale-.8)/(label.length*.62),selected?25:18));ctx.save();ctx.globalAlpha=dim?.2:1;ctx.font=`700 ${font}px Arial`;const width=ctx.measureText(label).width+font*.8,height=font*1.55;this.labelRegions.push({n:s.n,x:p.x,y:p.y,w:width,h:height});if(selected||hover){ctx.shadowColor=selected?'#143e2938':'#cfa84d40';ctx.shadowBlur=selected?10:5;ctx.fillStyle=selected?'#134d31':'#fff9e9';ctx.beginPath();ctx.roundRect(p.x-width/2,p.y-height/2,width,height,Math.min(5,font*.3));ctx.fill();ctx.shadowBlur=0;if(selected){ctx.strokeStyle='#edcf79';ctx.lineWidth=1.2;ctx.stroke();}}ctx.fillStyle=selected?'#fff5ca':'#153d2b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,p.x,p.y+.5);ctx.restore();}
 

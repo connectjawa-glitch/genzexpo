@@ -1,4 +1,4 @@
-import {stalls,halls} from './data.js?v=91b55d5297593f31';
+import {stalls,halls} from './data.js?v=da94c41ebb4790d8';
 // Arrows transcribed from the re-supplied plans. These are suggested circulation
 // directions, not a certified egress plan. Coordinates share the schematic layout.
 const lane=(id,label,points)=>({id,label,points});

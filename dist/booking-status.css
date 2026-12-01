@@ -68,3 +68,5 @@
 .booking-status-line .booking-legend:before{content:none}
 .booking-status-line .booking-legend-reserved{background:#875009;color:white}
 .booking-status-line .booking-legend-sold-out{background:#992544;color:white}
+
+.map-exhibitor{display:block;max-width:16rem;overflow-wrap:anywhere;line-height:1.4}.notice-company{border-left:3px solid #ae8d42;padding:.65rem .85rem;margin:.9rem 0;background:#f4f6ed;color:#234832;overflow-wrap:anywhere;font-weight:600}.selection-pin .map-exhibitor{white-space:normal}.booking-legend{overflow-wrap:anywhere}
