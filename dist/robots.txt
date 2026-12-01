@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://erode-genz-agri-expo-2027.surprisingiris2.chatgpt.site/sitemap.xml

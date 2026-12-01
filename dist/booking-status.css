@@ -63,3 +63,8 @@
 #stall-status-message{font-size:14px;line-height:1.85;margin:15px 0 24px;color:#657755;overflow-wrap:anywhere}
 .status-notice-action{width:100%;justify-content:center;min-height:45px}
 @media(max-width:520px){.stall-status-dialog{padding:29px 22px 23px}.stall-status-dialog h2{font-size:25px}#stall-status-message{font-size:13px}.scene-wrap[data-booking-checking=true]:after{font-size:10px;top:58px}}
+
+.booking-status-line .booking-legend{font-size:.875rem;font-weight:700;padding:.28rem .7rem;max-width:100%;max-height:5rem;overflow:auto;display:block;border-radius:.4rem}
+.booking-status-line .booking-legend:before{content:none}
+.booking-status-line .booking-legend-reserved{background:#875009;color:white}
+.booking-status-line .booking-legend-sold-out{background:#992544;color:white}

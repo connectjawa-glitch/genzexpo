@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "b1c59045b7f4ae46",
+  "release": "91b55d5297593f31",
   "algorithm": "sha256-normalized-code-v1",
   "entry": "index.html",
   "files": [
@@ -18,7 +18,7 @@
     },
     {
       "path": "app.js",
-      "sha256": "6e49c7c666b03c9b9ad7e5e1008844784f11707c68d8cba3477285f7ecb8692d"
+      "sha256": "fa293fe99db5d0fd2b276cb7a460bbe42af4dc4833fd7e210b2144a1688a9aa4"
     },
     {
       "path": "assets/vendor/OrbitControls.js",
@@ -30,7 +30,7 @@
     },
     {
       "path": "booking-status.css",
-      "sha256": "8d23fbcd07cae6fbc04640d7795f994c3b483da7f515819adbfce6e79a179a00"
+      "sha256": "a7ed0ac8f70d36e32d8991e3ffc4a29db3d09c4d0591a8a8fb8aa60a912ba527"
     },
     {
       "path": "booking-status.js",
@@ -42,7 +42,7 @@
     },
     {
       "path": "canvas-scene.js",
-      "sha256": "cb3d6af8204016381e9dc9945f4cdd2067f898b2a209d14229346d0913cb2bdf"
+      "sha256": "ed57b6536f27c82e465467fb24664e737e4f900ed8626a0eaf21c8269e0a8141"
     },
     {
       "path": "circulation.js",
@@ -66,7 +66,7 @@
     },
     {
       "path": "i18n.js",
-      "sha256": "66660cf0de6895860d703895bc1ae19cf60a59a928e1cbf1bfe443af6e8b83c1"
+      "sha256": "534a3ebaef79a93bb6e59d9a83c7119cdaa47d7d52390f020408a77c59f7c779"
     },
     {
       "path": "icons.js",
@@ -78,7 +78,7 @@
     },
     {
       "path": "plan-view.js",
-      "sha256": "fe86a43d4a0068211b260384ffa96a6c300126408c695c9844cd002302a3c697"
+      "sha256": "19b40424fe8f23654f885ec806ceaf431f38e2fe4507d8b8f7881f305411f9e6"
     },
     {
       "path": "readability.css",
@@ -86,7 +86,7 @@
     },
     {
       "path": "scene.js",
-      "sha256": "84c5e9f4d320a460f7e44de905878ccea774d15847b74e32ed5dba62bdf9273e"
+      "sha256": "ed4a7e5d90ee4fa2750ea68764386326c24659dbc80b253ccdd41c3bf07b60d8"
     },
     {
       "path": "selection-view.js",

@@ -1,4 +1,4 @@
-import{validStallStatus,stallEnquiryDecision}from'./status-policy.js?v=b1c59045b7f4ae46';
+import{validStallStatus,stallEnquiryDecision}from'./status-policy.js?v=91b55d5297593f31';
 const STALL_COUNT=193;
 export const BOOKING_POLL_MS=20000;
 

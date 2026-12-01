@@ -1,11 +1,10 @@
 import*as THREE from'three';
-import{OrbitControls}from'./assets/vendor/OrbitControls.js?v=b1c59045b7f4ae46';
-import{stalls,halls,colors}from'./data.js?v=b1c59045b7f4ae46';
-import{circulation,lengthOf,sampleLane}from'./circulation.js?v=b1c59045b7f4ae46';
-import{selectionZoom}from'./selection-view.js?v=b1c59045b7f4ae46';
-import{walkerState,arrowState}from'./hall-motion.js?v=b1c59045b7f4ae46';
+import{OrbitControls}from'./assets/vendor/OrbitControls.js?v=91b55d5297593f31';
+import{stalls,halls,colors}from'./data.js?v=91b55d5297593f31';
+import{circulation,lengthOf,sampleLane}from'./circulation.js?v=91b55d5297593f31';
+import{selectionZoom}from'./selection-view.js?v=91b55d5297593f31';
+import{walkerState,arrowState}from'./hall-motion.js?v=91b55d5297593f31';
 const V=THREE.Vector3;
-const STATUS_COLORS={available:'#23805b',reserved:'#bd8422',sold_out:'#a83c58'};
 export class HallExplorer{
  constructor(container,onSelect,locale,callbacks={}){this.callbacks=callbacks;this.directions=true;this.el=container;this.onSelect=onSelect;this.locale=locale;this.hall=1;this.visible=true;this.inView=true;this.animTime=0;this.touring=false;this.autoOrbit=false;this.selected=null;this.bookings=new Set();this.statuses=new Map();this.booths=[];this.zoneLabels=[];this.unitBox=new THREE.BoxGeometry(1,1,1);}
  init(hall,paused){this.paused=paused;this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));this.renderer.setClearColor(0x000000,0);this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.4;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.el.append(this.renderer.domElement);this.renderer.domElement.setAttribute('role','img');this.renderer.domElement.setAttribute('aria-label',this.locale().t('hall')+' '+hall+' · '+this.locale().t('schematic'));
@@ -51,10 +50,34 @@ export class HallExplorer{
  addArrow(route,offset=0){const shape=new THREE.Shape();shape.moveTo(-.4,.4);shape.lineTo(-.4,-.3);shape.lineTo(-.9,-.3);shape.lineTo(0,-1.3);shape.lineTo(.9,-.3);shape.lineTo(.4,-.3);shape.lineTo(.4,.4);shape.closePath();const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:'#6d9c43',transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide}));mesh.rotation.x=-Math.PI/2;mesh.position.y=.05;this.world.add(mesh);this.arrows.push({mesh,route,offset});}
  select(n,focus=false){this.touring=false;this.autoOrbit=false;this.controls.autoRotate=false;this.focusTarget=null;this.selected=n;const booth=this.booths.find(b=>b.s.n===n);if(!booth)return;if(this.selectionRig){this.world.remove(this.selectionRig);this.selectionRig.geometry.dispose();this.selectionRig.material.dispose();}const s=booth.s;const geo=new THREE.EdgesGeometry(new THREE.BoxGeometry(s.w+.5,2.3,s.d+.5));const rig=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:'#ddbb62',linewidth:2,transparent:true,depthTest:false,depthWrite:false}));rig.position.copy(booth.floor.position);rig.position.y=1.3;rig.renderOrder=6;this.world.add(rig);rig.material.transparent=true;this.selectionRig=rig;this.filter(this.filterValue||'all');if(focus){this.touring=false;this.autoOrbit=false;this.controls.autoRotate=false;const target=booth.floor.position.clone(),aspect=this.el.clientWidth/Math.max(1,this.el.clientHeight),factor=Math.max(1,1.12/aspect)/selectionZoom(s,halls[this.hall]),overview=new V(...(this.hall===1?[94,137,150]:[88,113,126])),direction=this.camera.position.clone().sub(this.controls.target);if(direction.lengthSq()<.001)direction.copy(overview);const offset=direction.normalize().multiplyScalar(overview.length()*factor);this.focusTarget={target,camera:target.clone().add(offset)};}}
  bookingStatus(n){const status=this.statuses?.get(n);return ['available','reserved','sold_out'].includes(status)?status:this.bookings?.has(n)?'sold_out':null;}
- setBookings(values,statuses=new Map()){this.bookings=new Set(values);this.statuses=new Map(statuses);for(const b of this.booths){const status=this.bookingStatus(b.s.n),marked=status==='reserved'||status==='sold_out';if(marked&&!b.bookingMarker){const group=new THREE.Group(),badge=new THREE.Mesh(new THREE.CircleGeometry(.56,18),new THREE.MeshBasicMaterial({color:STATUS_COLORS[status],transparent:true,depthWrite:false,depthTest:false}));badge.rotation.x=-Math.PI/2;badge.renderOrder=6;group.add(badge);const line=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false,depthTest:false}));line.renderOrder=7;group.add(line);group.position.copy(this.point(b.s.x+b.s.w-.65,b.s.z+.65,.4));group.userData.badge=badge;group.userData.symbol=line;this.world.add(group);b.bookingMarker=group;}if(b.bookingMarker){b.bookingMarker.visible=marked;if(marked&&b.bookingMarker.userData.status!==status){const marker=b.bookingMarker;marker.userData.status=status;marker.userData.badge.material.color.set(STATUS_COLORS[status]);const paths=status==='reserved'?[[[-.22,.31],[-.22,-.31],[.13,-.31],[.25,-.16],[.13,.01],[-.22,.01]],[[-.03,.01],[.27,.31]]]:status==='sold_out'?[[[.24,-.28],[-.1,-.31],[-.25,-.17],[-.12,-.02],[.12,.02],[.25,.17],[.1,.31],[-.24,.28]]]:[[[-.25,0],[-.06,.2],[.27,-.22]]],points=paths.flatMap(path=>path.slice(1).flatMap((p,i)=>[new V(path[i][0],.02,path[i][1]),new V(p[0],.02,p[1])]));marker.userData.glyph=status==='reserved'?'R':status==='sold_out'?'S':'✓';marker.userData.symbol.geometry.dispose();marker.userData.symbol.geometry=new THREE.BufferGeometry().setFromPoints(points);}}}this.filter(this.filterValue||'all');}
+ setBookings(values,statuses=new Map()){
+  this.bookings=new Set(values); this.statuses=new Map(statuses);
+  for(const b of this.booths){
+   const status=this.bookingStatus(b.s.n), marked=status==='reserved'||status==='sold_out';
+   if(!marked){if(b.bookingMarker)b.bookingMarker.visible=false;continue;}
+   const label=this.locale().t(status==='reserved'?'bookingReserved':'bookingSoldOut');
+   if(!b.bookingMarker){
+    const flag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));
+    const width=Math.min(7,b.s.w*.94);flag.scale.set(width,width*.33,1);
+    flag.center.set(.5,0);flag.position.copy(this.point(b.s.x+b.s.w/2,b.s.z+.35,.9));
+    flag.renderOrder=7;this.world.add(flag);b.bookingMarker=flag;
+   }
+   const flag=b.bookingMarker;flag.visible=true;
+   if(flag.userData.label===label&&flag.userData.status===status)continue;
+   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=170;
+   const ctx=canvas.getContext('2d');ctx.fillStyle=status==='reserved'?'#875009':'#992544';
+   ctx.beginPath();ctx.roundRect(4,4,504,135,28);ctx.fill();
+   ctx.beginPath();ctx.moveTo(224,134);ctx.lineTo(256,169);ctx.lineTo(288,134);ctx.fill();
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 85px sans-serif';
+   ctx.fillText(label,256,75,462);flag.material.map?.dispose();
+   flag.material.map=new THREE.CanvasTexture(canvas);flag.material.map.colorSpace=THREE.SRGBColorSpace;
+   flag.material.needsUpdate=true;flag.userData={label,status};
+  }
+  this.filter(this.filterValue||'all');
+ }
 
  filter(value){this.filterValue=value;for(const b of this.booths){const active=value==='all'||b.s.tier===value||b.s.n===this.selected;b.floor.material.transparent=!active;b.floor.material.depthWrite=active;b.floor.material.opacity=active?1:.22;b.label.material.opacity=active?1:.25;if(b.bookingMarker)b.bookingMarker.traverse(o=>{if(o.material)o.material.opacity=active?1:.45;});b.floor.material.color.set(b.s.n===this.selected?'#b8d777':colors[b.s.color]);b.floor.material.emissive.set(b.s.n===this.selected?'#32652e':'#000000');b.floor.material.emissiveIntensity=b.s.n===this.selected?.3:0;}}
- localize(){for(const l of this.zoneLabels){const old=l.mesh;const text=(l.n?l.n+' · ':'')+this.locale().t(l.key)+(l.key==='entry'?(this.hall===2?' ←':' ↑'):l.key==='exit'?' ↑':'');const newer=this.makeLabel(text,l.w,l.d,'#315b32',l.n?'#b2d6bf':'#f1ead6');newer.position.copy(old.position);newer.rotation.copy(old.rotation);this.world.remove(old);old.material.map.dispose();old.material.dispose();old.geometry.dispose();this.world.add(newer);l.mesh=newer;}this.renderer.domElement.setAttribute('aria-label',this.locale().t('hall')+' '+this.hall+' · '+this.locale().t('schematic'));}
+ localize(){this.setBookings(this.bookings,this.statuses);for(const l of this.zoneLabels){const old=l.mesh;const text=(l.n?l.n+' · ':'')+this.locale().t(l.key)+(l.key==='entry'?(this.hall===2?' ←':' ↑'):l.key==='exit'?' ↑':'');const newer=this.makeLabel(text,l.w,l.d,'#315b32',l.n?'#b2d6bf':'#f1ead6');newer.position.copy(old.position);newer.rotation.copy(old.rotation);this.world.remove(old);old.material.map.dispose();old.material.dispose();old.geometry.dispose();this.world.add(newer);l.mesh=newer;}this.renderer.domElement.setAttribute('aria-label',this.locale().t('hall')+' '+this.hall+' · '+this.locale().t('schematic'));}
  zoom(factor){const delta=this.camera.position.clone().sub(this.controls.target);delta.multiplyScalar(1/factor);delta.clampLength(this.controls.minDistance,this.controls.maxDistance);this.camera.position.copy(this.controls.target).add(delta);this.focusTarget=null;this.touring=false;this.controls.update();}
  reset(){this.touring=false;this.autoOrbit=false;this.focusTarget=null;this.controls.autoRotate=false;this.controls.target.set(0,0,0);const h=halls[this.hall],aspect=this.el.clientWidth/Math.max(this.el.clientHeight,1),factor=Math.max(1,1.12/aspect);this.camera.position.set((this.hall===1?94:88)*factor,(this.hall===1?137:113)*factor,(this.hall===1?150:126)*factor);this.camera.lookAt(0,0,0);this.controls.update();}
  setOrbit(on){this.touring=false;this.focusTarget=null;this.autoOrbit=on;this.controls.autoRotate=on&&!this.paused;}

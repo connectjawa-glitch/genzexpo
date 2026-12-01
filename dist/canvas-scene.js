@@ -1,8 +1,7 @@
-import {stalls,halls,colors} from './data.js?v=b1c59045b7f4ae46';
-import {circulation,lengthOf,sampleLane,accessPoint} from './circulation.js?v=b1c59045b7f4ae46';
-import {selectionZoom} from './selection-view.js?v=b1c59045b7f4ae46';
-import {walkerState,arrowState} from './hall-motion.js?v=b1c59045b7f4ae46';
-const STATUS_COLORS={available:'#23805b',reserved:'#bd8422',sold_out:'#a83c58'};
+import {stalls,halls,colors} from './data.js?v=91b55d5297593f31';
+import {circulation,lengthOf,sampleLane,accessPoint} from './circulation.js?v=91b55d5297593f31';
+import {selectionZoom} from './selection-view.js?v=91b55d5297593f31';
+import {walkerState,arrowState} from './hall-motion.js?v=91b55d5297593f31';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 function shade(hex,factor){const n=parseInt(hex.slice(1),16);return`rgb(${clamp((n>>16)*factor,0,255)},${clamp((n>>8&255)*factor,0,255)},${clamp((n&255)*factor,0,255)})`;}
@@ -56,7 +55,14 @@ export class HallExplorer{
  prism(b.x,b.z,b.w,b.d,body,'#aeb8a7',base);ctx.save();ctx.strokeStyle='#e7ecdf';ctx.lineWidth=.65;const stroke=(a,c)=>{const p=this.project(...a),q=this.project(...c);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();},x=sn>=0?b.x+b.w:b.x,z=cs>=0?b.z+b.d:b.z;for(let row=0,y=base;y<base+body;row++,y+=.6){const top=Math.min(base+body,y+.6);if(row){if(showX)stroke([x,y,b.z],[x,y,b.z+b.d]);if(showZ)stroke([b.x,y,z],[b.x+b.w,y,z]);}const offset=row%2?1.2:0;if(showX)for(let joint=Math.ceil((b.z-offset)/2.4)*2.4+offset;joint<b.z+b.d;joint+=2.4)if(joint>b.z+.02)stroke([x,y,joint],[x,top,joint]);if(showZ)for(let joint=Math.ceil((b.x-offset)/2.4)*2.4+offset;joint<b.x+b.w;joint+=2.4)if(joint>b.x+.02)stroke([joint,y,z],[joint,top,z]);}ctx.restore();const extraStart=start?.04:0,extraEnd=end?.04:0;prism(b.x-(vertical?.04:extraStart),b.z-(vertical?extraStart:.04),b.w+(vertical?.08:extraStart+extraEnd),b.d+(vertical?extraStart+extraEnd:.08),.16,'#245c55',base+body);}
 
  bookingStatus(n){const status=this.statuses?.get(n);return ['available','reserved','sold_out'].includes(status)?status:this.bookings?.has(n)?'sold_out':null;}
- drawBookingMarker(s){const status=this.bookingStatus(s.n);if(status!=='reserved'&&status!=='sold_out')return;const ctx=this.ctx,p=this.project(s.x+s.w-.65,.45,s.z+.65),r=clamp(this.scale*.48,2.5,5.5),active=this.category==='all'||s.tier===this.category||s.n===this.selected;ctx.save();ctx.globalAlpha=active?1:.45;ctx.fillStyle=STATUS_COLORS[status];ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 ${Math.max(5.5,r*1.45)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(status==='reserved'?'R':status==='sold_out'?'S':'✓',p.x,p.y+.2);ctx.restore();}
+ drawBookingMarker(s){
+  const status=this.bookingStatus(s.n);if(status!=='reserved'&&status!=='sold_out')return;
+  const ctx=this.ctx,p=this.project(s.x+s.w/2,.9,s.z+.35),width=clamp(s.w*this.scale*.9,18,76),height=width*.31;
+  ctx.save();ctx.globalAlpha=this.category==='all'||s.tier===this.category||s.n===this.selected?1:.45;
+  ctx.fillStyle=status==='reserved'?'#875009':'#992544';ctx.beginPath();ctx.roundRect(p.x-width/2,p.y-height,width,height,height*.18);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold '+height*.77+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(this.locale().t(status==='reserved'?'bookingReserved':'bookingSoldOut'),p.x,p.y-height/2,width*.92);ctx.restore();
+ }
  setBookings(values,statuses=new Map()){this.bookings=new Set(values);this.statuses=new Map(statuses);this.dirty=true;}
 
  drawStallLabel(s){const selected=s.n===this.selected,hover=s.n===this.hovered,dim=this.category!=='all'&&s.tier!==this.category&&!selected,ctx=this.ctx,p=this.project(s.x+s.w/2,selected?2.4:.6,s.z+s.d/2),label=String(s.n)+(s.n===149?'*':''),font=Math.max(5,Math.min(Math.min(s.w,s.d)*this.scale*.55,(s.w*this.scale-.8)/(label.length*.62),selected?25:18));ctx.save();ctx.globalAlpha=dim?.2:1;ctx.font=`700 ${font}px Arial`;const width=ctx.measureText(label).width+font*.8,height=font*1.55;this.labelRegions.push({n:s.n,x:p.x,y:p.y,w:width,h:height});if(selected||hover){ctx.shadowColor=selected?'#143e2938':'#cfa84d40';ctx.shadowBlur=selected?10:5;ctx.fillStyle=selected?'#134d31':'#fff9e9';ctx.beginPath();ctx.roundRect(p.x-width/2,p.y-height/2,width,height,Math.min(5,font*.3));ctx.fill();ctx.shadowBlur=0;if(selected){ctx.strokeStyle='#edcf79';ctx.lineWidth=1.2;ctx.stroke();}}ctx.fillStyle=selected?'#fff5ca':'#153d2b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,p.x,p.y+.5);ctx.restore();}
